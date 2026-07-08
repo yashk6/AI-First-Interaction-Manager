@@ -1,79 +1,87 @@
-# Campus Announcement Notice Board
+# NoticeBoard
 
-A premium, full-stack Notice Board web application with full CRUD (Create, Read, Update, Delete) capabilities. Built using Next.js (Pages Router), TypeScript, Prisma ORM 7, PostgreSQL (hosted on Neon), and styled with pure Tailwind CSS.
-
-Features include real-time keyword filtering, category-based announcement tabs, image previewing, a responsive mobile-first grid, and database-level priority sorting (ensuring Urgent announcements always float to the top).
+A modern, full‑stack **Notice Board** web application that demonstrates CRUD operations with **Next.js (Pages Router)**, **Prisma**, **Neon PostgreSQL**, and **Tailwind CSS**, deployed on **Vercel**.
 
 ---
 
-## Technical Stack
-- **Framework**: Next.js 16 (Pages Router)
-- **Database**: PostgreSQL (Neon Serverless)
-- **ORM**: Prisma 7 (using the new driver adapter architecture for maximum performance)
-- **Styling**: Tailwind CSS v4 (with full dark mode/light mode adaptive color palette)
-- **Language**: TypeScript
+## Tech Stack
+- **Framework**: Next.js (Pages Router) – server‑side rendering & API routes
+- **ORM**: Prisma 7
+- **Database**: Neon (PostgreSQL‑compatible cloud DB) – free tier
+- **Styling**: Tailwind CSS v4
+- **Hosting**: Vercel (Hobby tier)
 
 ---
 
-## Getting Started
-
-Follow these steps to run the Notice Board project locally on your machine.
-
-### 1. Prerequisites
-Ensure you have **Node.js (v20+)** and **npm** installed.
-
-### 2. Install Dependencies
+## How to Run Locally
 ```bash
+# 1. Clone the repository
+git clone <REPOSITORY_URL>
+cd notice-board
+
+# 2. Install dependencies
 npm install
-```
 
-### 3. Setup Environment Variables
-Create a `.env` file in the root directory and define the following PostgreSQL connection strings:
+# 3. Create a .env file
+#    Obtain a DATABASE_URL from Neon (or another provider) and add it:
+#    DATABASE_URL="postgresql://<user>:<password>@<host>/<db>?sslmode=require"
+cp .env.example .env   # if an example file exists
 
-```env
-# Connection URL used by the Prisma Client at runtime
-DATABASE_URL="postgresql://neondb_owner:npg_X5vqJpf2Vuma@ep-late-credit-atyk7b1f.c-9.us-east-1.aws.neon.tech/neondb?sslmode=require&pgbouncer=true&connect_timeout=15"
-
-# Direct Connection URL used for migrations and database schema updates
-DIRECT_URL="postgresql://neondb_owner:npg_X5vqJpf2Vuma@ep-late-credit-atyk7b1f.c-9.us-east-1.aws.neon.tech/neondb?sslmode=require"
-```
-
-### 4. Database Migrations
-Run the Prisma migrations to sync the schema with your database:
-```bash
-npx prisma migrate dev --name init
-```
-Generate the Prisma Client code:
-```bash
+# 4. Generate Prisma client
 npx prisma generate
-```
 
-### 5. Run the Development Server
-```bash
+# 5. Run migrations (creates the Notice table)
+npx prisma migrate dev --name init
+
+# 6. Start the development server
 npm run dev
+
+# 7. Open your browser
+http://localhost:3000
 ```
 
-The application will be accessible at: **[http://localhost:3000](http://localhost:3000)**
+---
+
+## Features
+- **Create** a new notice with title, body, category, priority, publish date, and optional image URL.
+- **Read** all notices on the homepage, displayed as responsive cards.
+- **Update** existing notices via a dedicated edit page.
+- **Delete** notices with a confirmation modal to prevent accidental removal.
+- **Urgent** notices are automatically sorted to the top (Prisma `orderBy: [{ priority: "desc" }, { createdAt: "desc" }]`).
+- Red **Urgent** badge and pulsing beacon for visual emphasis.
+- Fully responsive layout – cards adapt from mobile to desktop.
+- Server‑side validation in API routes under `pages/api/`.
+- Optional image preview when an image URL is supplied.
 
 ---
 
-## Future Improvements
-
-Given more time, here are the key enhancements we would add:
-1. **Direct Image File Uploads**: Integrate Vercel Blob or AWS S3 to support uploading notice images directly from the user's device rather than relying on pasting image URLs.
-2. **User Authentication & Role Management**: Implement NextAuth.js or Clerk to ensure only authenticated administrative staff can create, edit, or delete notices, while students have read-only access.
-3. **Pagination & Infinite Scrolling**: Add database-level pagination to prevent slow loading times when the board contains hundreds of announcements.
-4. **Rich-Text Editor**: Replace the plain notice body textarea with a rich-text editor (e.g., TipTap or Quill) to allow formatted notices with lists, bold text, and inline links.
+## API Routes
+| Route | Method | Purpose |
+|-------|--------|---------|
+| `/api/notices` | **GET** | Fetch all notices ordered by priority (Urgent first) and creation date |
+| `/api/notices` | **POST** | Create a new notice (validation performed server‑side) |
+| `/api/notices/[id]` | **GET** | Retrieve a single notice (used for edit page pre‑fill) |
+| `/api/notices/[id]` | **PUT** | Update an existing notice |
+| `/api/notices/[id]` | **DELETE** | Delete a notice (requires confirmation on the client) |
+| `/api/notices/seed` | **POST** | Populate the database with mock data for quick demo/testing |
 
 ---
 
-## AI Usage Statement
+## One Thing I'd Improve With More Time
+- Add **pagination** or infinite scrolling for large notice lists to keep the UI snappy.
+- Implement **user authentication** so that only authorized administrators can create, edit, or delete notices.
+- Replace the optional image URL field with a proper **cloud‑storage upload** (e.g., Cloudinary or S3) to handle binary files securely.
 
-This application was developed collaboratively with **Antigravity**, an AI pair-programming assistant. 
+---
 
-The AI was utilized for:
-- **Scaffolding and Configuration**: Setting up the Next.js pages router layout, configuring Tailwind CSS v4 directives, and structuring the initial file layout.
-- **Database Modeling and Migration**: Writing the Prisma schema, and configuring the root-level `prisma.config.ts` required for migrations in Prisma 7.
-- **API Endpoint Architecture**: Designing the server-side API routes under `pages/api/` with robust, server-side data validation.
-- **Troubleshooting & Adaptations**: Resolving dependency issues during development and migrating the database connection architecture to use Prisma 7's mandatory PG driver adapter (`@prisma/adapter-pg` & `pg`).
-- **UI/UX Design**: Writing clean, component-focused React code styled with Tailwind CSS, including responsive grid cards, glassmorphic headers, and confirmation modals.
+## AI Usage
+This project was built with AI assistance. **Claude** was used to scaffold the Prisma schema, generate the initial API route boilerplate, and suggest Tailwind utilities for the UI. All generated code was reviewed, refined, and integrated manually. The AI also helped troubleshoot hydration mismatches and improve accessibility. The final styling, form logic, and deployment configuration were written by me with intermittent AI prompts for debugging.
+
+---
+
+## Live Demo
+[YOUR VERCEL URL]
+
+---
+
+*Happy coding!*
